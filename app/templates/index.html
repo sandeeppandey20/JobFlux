@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JobPulse — Resilient Job Ingestion System</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+                    </svg>
+                </div>
+                <div class="brand-text">
+                    <h1>JobPulse</h1>
+                    <span class="brand-tag">Resilient Ingestion Engine</span>
+                </div>
+            </div>
+
+            <nav class="nav-menu">
+                <a href="#" class="nav-item active" id="nav-dashboard">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                    <span>Job Feed</span>
+                </a>
+                <a href="#health-section" class="nav-item" id="nav-health">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg>
+                    <span>Source Health</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="source-credit">
+                    <span>Live Source:</span>
+                    <strong>Jobicy API v2</strong>
+                    <p class="license-notice">Compliant low-risk public ingestion</p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <main class="main-content">
+            <!-- Top Header / Bar -->
+            <header class="top-bar">
+                <div class="header-title">
+                    <h2>Live Job Dashboard</h2>
+                    <p>Real-time ingestion, deduplication, and source health tracking</p>
+                </div>
+
+                <div class="header-actions">
+                    <div class="ingest-control">
+                        <select id="source-select" class="source-dropdown">
+                            <option value="jobicy">🚀 Primary: Jobicy API (Live)</option>
+                            <option value="remotive">🔄 Fallback: Remotive API (Live)</option>
+                            <option value="mock_success">🧪 Sandbox: Mock Success</option>
+                            <option value="mock_429">⚠️ Test: Simulated HTTP 429 Rate Limit</option>
+                            <option value="mock_500">❌ Test: Simulated HTTP 500 Server Error</option>
+                            <option value="mock_timeout">⏱️ Test: Simulated Network Timeout</option>
+                            <option value="mock_empty">📭 Test: Simulated Empty Payload</option>
+                            <option value="mock_malformed">⚡ Test: Simulated Malformed Response</option>
+                        </select>
+                        <button id="btn-ingest" class="btn btn-primary">
+                            <svg class="spin-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+                            <span>Trigger Ingestion</span>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Notification Toast Container -->
+            <div id="toast-container" class="toast-container"></div>
+
+            <!-- Dashboard Stats Grid -->
+            <section class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon icon-blue">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 13.255A23.931 23.931 0 0 1 12 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2m4 6h.01M5 20h14a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2z"/></svg>
+                    </div>
+                    <div class="stat-details">
+                        <span class="stat-label">Total Jobs Stored</span>
+                        <h3 id="stat-total-jobs" class="stat-value">--</h3>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon icon-green">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                    </div>
+                    <div class="stat-details">
+                        <span class="stat-label">Ingested Today</span>
+                        <h3 id="stat-new-today" class="stat-value">--</h3>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon icon-purple">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                    </div>
+                    <div class="stat-details">
+                        <span class="stat-label">Last Ingestion Run</span>
+                        <h3 id="stat-last-sync" class="stat-value text-sm">--</h3>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon icon-amber">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                    </div>
+                    <div class="stat-details">
+                        <span class="stat-label">System Health</span>
+                        <h3 id="stat-health-status" class="stat-value">--</h3>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Search and Filter Toolbar -->
+            <section class="toolbar">
+                <div class="search-box">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    <input type="text" id="input-search" placeholder="Search by job title, company, or skills...">
+                </div>
+
+                <div class="filter-box">
+                    <input type="text" id="input-location" placeholder="Filter by location (e.g. USA, Canada)...">
+                    <select id="filter-source" class="filter-dropdown">
+                        <option value="">All Sources</option>
+                        <option value="jobicy">Jobicy</option>
+                        <option value="remotive">Remotive</option>
+                        <option value="mock_success">Mock Source</option>
+                    </select>
+                </div>
+            </section>
+
+            <!-- Layout Grid: Job Listings + Source Health Sidebar -->
+            <div class="content-grid">
+                <!-- Job Listings Section -->
+                <section class="jobs-section">
+                    <div class="section-header">
+                        <h3>Listings (<span id="jobs-count">0</span>)</h3>
+                        <div id="pagination-controls" class="pagination-controls">
+                            <button id="btn-prev-page" class="btn-page" disabled>Previous</button>
+                            <span id="page-indicator">Page 1 of 1</span>
+                            <button id="btn-next-page" class="btn-page" disabled>Next</button>
+                        </div>
+                    </div>
+
+                    <!-- Job Cards Container -->
+                    <div id="jobs-list" class="jobs-list">
+                        <div class="loading-spinner">Loading job listings...</div>
+                    </div>
+                </section>
+
+                <!-- Source Health Monitor Panel -->
+                <aside id="health-section" class="health-section">
+                    <div class="section-header">
+                        <h3>Source Health Monitor</h3>
+                    </div>
+
+                    <div id="source-health-list" class="health-cards-container">
+                        <div class="loading-spinner">Loading source health...</div>
+                    </div>
+                </aside>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal for Detailed Job View -->
+    <div id="job-modal" class="modal">
+        <div class="modal-content">
+            <span id="modal-close" class="modal-close">&times;</span>
+            <div id="modal-body" class="modal-body">
+                <!-- Populated dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="/static/app.js"></script>
+</body>
+</html>

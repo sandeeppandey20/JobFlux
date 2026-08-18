@@ -1,0 +1,30 @@
+# Core framework
+fastapi==0.115.12
+uvicorn[standard]==0.34.3
+
+# HTTP client
+httpx==0.28.1
+
+# Data validation
+pydantic==2.11.3
+pydantic-settings==2.9.1
+
+# Database
+sqlalchemy==2.0.41
+
+# Environment
+python-dotenv==1.1.0
+
+# Templating
+jinja2==3.1.6
+
+# HTML parsing (for description cleanup)
+beautifulsoup4==4.13.4
+
+# Testing
+pytest==8.4.1
+pytest-asyncio==0.26.0
+pytest-httpx==0.35.0
+
+# Production server
+gunicorn==23.0.0
