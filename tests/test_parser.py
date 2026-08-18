@@ -1,57 +1,45 @@
 import pytest
-from app.ingestion.parser import parse_jobicy_payload, ParsingError
+from app.ingestion.parser import parse_greenhouse_payload, ParsingError
 
-def test_parse_jobicy_valid_payload():
+
+def test_parse_greenhouse_valid_payload():
     payload = {
-        "success": True,
-        "jobCount": 1,
         "jobs": [
             {
-                "id": 101,
-                "url": "https://example.com/job/101",
-                "jobTitle": "  Senior Backend Engineer  ",
-                "companyName": "  Acme Tech  ",
-                "jobGeo": "  USA, Remote  ",
-                "jobDescription": "<p>Work on Python microservices.</p>",
-                "pubDate": "2026-08-18T10:00:00+00:00",
-                "salaryMin": 120000,
-                "salaryMax": 150000,
-                "salaryCurrency": "usd",
-                "salaryPeriod": "yearly",
-                "jobType": ["Full-Time"],
-                "jobIndustry": ["Engineering"]
+                "id": 8092296,
+                "title": "  Technical Solutions Specialist (Japan)  ",
+                "company_name": "  Dropbox  ",
+                "location": {"name": "Japan"},
+                "content": "<p>Support customers on integrations.</p>",
+                "absolute_url": "https://jobs.dropbox.com/listing/8092296?gh_jid=8092296",
+                "first_published": "2026-08-01T12:00:00+00:00"
             }
-        ]
+        ],
+        "meta": {"total": 1}
     }
-    jobs = parse_jobicy_payload(payload)
+
+    jobs = parse_greenhouse_payload(payload)
     assert len(jobs) == 1
     job = jobs[0]
-    assert job.external_id == "101"
-    assert job.title == "Senior Backend Engineer"
-    assert job.company == "Acme Tech"
-    assert job.location == "USA, Remote"
-    assert job.salary_min == 120000.0
-    assert job.salary_currency == "USD"
+    assert job.external_id == "8092296"
+    assert job.title == "Technical Solutions Specialist (Japan)"
+    assert job.company == "Dropbox"
+    assert "Support customers" in job.description
 
-def test_parse_jobicy_missing_required_fields():
-    payload = {
-        "success": True,
-        "jobCount": 2,
-        "jobs": [
-            {"id": 102, "jobTitle": "", "companyName": "Acme", "url": "https://example.com"},  # Missing title
-            {"id": 103, "jobTitle": "Valid Title", "companyName": "Acme", "url": "https://example.com"} # Valid
-        ]
-    }
-    jobs = parse_jobicy_payload(payload)
+
+def test_parse_greenhouse_missing_required_fields():
+    payload = {"jobs": [{"id": 1, "title": "", "company_name": "Dropbox", "absolute_url": ""}, {"id": 2, "title": "Valid", "company_name": "Dropbox", "absolute_url": "https://jobs.dropbox.com/listing/2?gh_jid=2"}], "meta": {"total": 2}}
+    jobs = parse_greenhouse_payload(payload)
     assert len(jobs) == 1
-    assert jobs[0].external_id == "103"
+    assert jobs[0].external_id == "2"
 
-def test_parse_jobicy_malformed_payload_types():
-    with pytest.raises(ParsingError):
-        parse_jobicy_payload("Not a JSON dict")
 
+def test_parse_greenhouse_malformed_payload_types():
     with pytest.raises(ParsingError):
-        parse_jobicy_payload({"success": True})  # Missing 'jobs' key
+        parse_greenhouse_payload("Not a JSON dict")
 
     with pytest.raises(ParsingError):
-        parse_jobicy_payload({"jobs": "Not a list"})
+        parse_greenhouse_payload({})  # Missing 'jobs' key
+
+    with pytest.raises(ParsingError):
+        parse_greenhouse_payload({"jobs": "Not a list"})

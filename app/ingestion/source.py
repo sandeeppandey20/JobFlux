@@ -4,7 +4,12 @@ from typing import List, Dict, Any, Optional
 import httpx
 
 from app.ingestion.base import JobSource
-from app.ingestion.parser import parse_jobicy_payload, parse_remotive_payload, ParsingError
+from app.ingestion.parser import (
+    parse_jobicy_payload,
+    parse_remotive_payload,
+    parse_greenhouse_payload,
+    ParsingError,
+)
 from app.ingestion.retry import execute_with_retry, RateLimitError, SourceUnavailableError
 from app.models.job import NormalizedJob
 
@@ -47,6 +52,39 @@ class JobicySource(JobSource):
     def parse_payload(self, payload: Any) -> List[NormalizedJob]:
         """Delegates parsing to the Jobicy payload parser."""
         return parse_jobicy_payload(payload, source_name=self.get_source_name())
+
+
+class GreenhouseSource(JobSource):
+    """Greenhouse public Job Board adapter (no auth required)."""
+
+    def __init__(self, board_token: Optional[str] = None, api_url: Optional[str] = None, timeout_seconds: float = 10.0, max_retries: int = 3):
+        self.board_token = board_token or os.getenv("GREENHOUSE_BOARD_TOKEN")
+        default_template = os.getenv("GREENHOUSE_API_URL", "https://boards-api.greenhouse.io/v1/boards/{board_token}/jobs")
+        self.api_url = api_url or (default_template.format(board_token=self.board_token) if self.board_token else default_template)
+        self.timeout_seconds = timeout_seconds
+        self.max_retries = max_retries
+        self.user_agent = DEFAULT_USER_AGENT
+
+    def get_source_name(self) -> str:
+        return "greenhouse"
+
+    def fetch_raw_data(self) -> Dict[str, Any]:
+        headers = {
+            "User-Agent": self.user_agent,
+            "Accept": "application/json"
+        }
+
+        def _do_request():
+            with httpx.Client(timeout=self.timeout_seconds, follow_redirects=True) as client:
+                logger.info(f"[greenhouse] Requesting API endpoint: {self.api_url}?content=true")
+                response = client.get(self.api_url, params={"content": "true"}, headers=headers)
+                response.raise_for_status()
+                return response.json()
+
+        return execute_with_retry(_do_request, max_retries=self.max_retries, source_name=self.get_source_name())
+
+    def parse_payload(self, payload: Any) -> List[NormalizedJob]:
+        return parse_greenhouse_payload(payload, source_name=self.get_source_name())
 
 
 class RemotiveSource(JobSource):

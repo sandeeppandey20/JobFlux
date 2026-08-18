@@ -43,8 +43,8 @@
             <div class="sidebar-footer">
                 <div class="source-credit">
                     <span>Live Source:</span>
-                    <strong>Jobicy API v2</strong>
-                    <p class="license-notice">Compliant low-risk public ingestion</p>
+                    <strong>Greenhouse (Dropbox)</strong>
+                    <p class="license-notice">Public Greenhouse Job Board (demo)</p>
                 </div>
             </div>
         </aside>
@@ -61,8 +61,7 @@
                 <div class="header-actions">
                     <div class="ingest-control">
                         <select id="source-select" class="source-dropdown">
-                            <option value="jobicy">🚀 Primary: Jobicy API (Live)</option>
-                            <option value="remotive">🔄 Fallback: Remotive API (Live)</option>
+                            <option value="greenhouse">🚀 Primary: Greenhouse (Dropbox) (Live)</option>
                             <option value="mock_success">🧪 Sandbox: Mock Success</option>
                             <option value="mock_429">⚠️ Test: Simulated HTTP 429 Rate Limit</option>
                             <option value="mock_500">❌ Test: Simulated HTTP 500 Server Error</option>
@@ -133,10 +132,9 @@
 
                 <div class="filter-box">
                     <input type="text" id="input-location" placeholder="Filter by location (e.g. USA, Canada)...">
-                    <select id="filter-source" class="filter-dropdown">
+                        <select id="filter-source" class="filter-dropdown">
                         <option value="">All Sources</option>
-                        <option value="jobicy">Jobicy</option>
-                        <option value="remotive">Remotive</option>
+                        <option value="greenhouse">Greenhouse</option>
                         <option value="mock_success">Mock Source</option>
                     </select>
                 </div>

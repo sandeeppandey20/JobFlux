@@ -14,7 +14,7 @@ JobFlux is a production-style, highly resilient job ingestion engine and monitor
 ```
                       ┌─────────────────────────────────────────┐
                       │    Public Sources / Mock Sandbox       │
-                      │  (Jobicy API, Remotive API, MockSource)  │
+                      │  (Greenhouse public boards, MockSource)  │
                       └────────────────────┬────────────────────┘
                                            │ HTTP (HTTPX + Retries)
                                            ▼
@@ -58,7 +58,7 @@ JobFlux is a production-style, highly resilient job ingestion engine and monitor
 
 ## ✨ Key Features
 
-1. **Compliant Data Ingestion**: Consumes public remote job APIs (Jobicy v2 primary, Remotive fallback) with clean User-Agent identification (`JobFlux/1.0`) and rate awareness.
+1. **Compliant Data Ingestion**: Consumes public remote job board APIs (Greenhouse public boards primary) with clean User-Agent identification (`JobFlux/1.0`) and rate awareness.
 2. **Robust Parsing & Validation**: Converts raw JSON structures into validated Pydantic models. Rejects malformed records cleanly without breaking the batch.
 3. **Data Normalization**: Strips HTML tags, collapses redundant whitespace, normalizes dates into UTC datetimes, and standardizes location strings.
 4. **Deterministic Deduplication**: Prevents duplicate listings using a composite identity strategy (`source + external_id`), falling back to canonical URL hashing.
@@ -73,6 +73,28 @@ JobFlux is a production-style, highly resilient job ingestion engine and monitor
 
 - **Backend**: Python 3.11+, FastAPI, HTTPX, Pydantic v2, SQLAlchemy 2.0
 - **Database**: SQLite (Local Development & Testing), PostgreSQL / Neon DB (Production)
+
+### Database & Migrations
+
+Local development uses SQLite by default. To run production with PostgreSQL, set the `DATABASE_URL` environment variable to a valid Postgres connection string. Alembic is included for schema migrations.
+
+Example `.env` entries:
+
+```env
+# Local (default)
+DATABASE_URL=sqlite:///./jobflux.db
+
+# Production (example - DO NOT COMMIT CREDENTIALS)
+# DATABASE_URL=postgresql://user:password@host:5432/jobflux?sslmode=require
+```
+
+Migration steps (production):
+
+1. Install dependencies: `pip install -r requirements.txt` (includes `alembic` and `psycopg[binary]`).
+2. Ensure `DATABASE_URL` is set for the production Postgres instance.
+3. Run Alembic upgrade: `alembic upgrade head` (this will apply the initial migration creating `jobs`, `ingestion_runs`, `source_health`).
+
+For Render: ensure the managed DB provides a `DATABASE_URL` env var; `render.yaml` can map a managed database to `DATABASE_URL`.
 - **Templating & Frontend**: HTML5, Vanilla CSS3 (Dark mode glassmorphism), JavaScript (Async Fetch API), Jinja2
 - **Testing**: Pytest, Pytest-Asyncio, HTTPX Mocking
 - **Server**: Uvicorn / Gunicorn
@@ -92,7 +114,7 @@ JobFlux/
 │   ├── ingestion/
 │   │   ├── __init__.py
 │   │   ├── base.py           # Abstract JobSource interface
-│   │   ├── source.py         # JobicySource, RemotiveSource, MockSource adapters
+│   │   ├── source.py         # GreenhouseSource, RemotiveSource, MockSource adapters
 │   │   ├── parser.py         # Job payload parsing & validation
 │   │   ├── retry.py          # Exponential backoff & rate limit handler
 │   │   └── pipeline.py       # End-to-end ingestion pipeline orchestrator
@@ -166,7 +188,7 @@ cp .env.example .env
 Default `.env` configuration:
 ```env
 DATABASE_URL=sqlite:///./jobflux.db
-SOURCE_API_URL=https://jobicy.com/api/v2/remote-jobs
+# GREENHOUSE_BOARD_TOKEN=dropbox
 APP_ENV=development
 LOG_LEVEL=INFO
 ```
@@ -183,11 +205,8 @@ Open your browser at: **`http://localhost:8000`**
 
 ### Run Ingestion via CLI Script
 ```bash
-# Ingest live jobs from Jobicy Primary Source:
-python scripts/run_ingestion.py --source jobicy
-
-# Ingest live jobs from Remotive Fallback Source:
-python scripts/run_ingestion.py --source remotive
+# Ingest live jobs from Greenhouse (Dropbox demo):
+python scripts/run_ingestion.py --source greenhouse
 
 # Test resilience with sandbox mock failure modes:
 python scripts/run_ingestion.py --source mock_429
@@ -219,7 +238,7 @@ Expected output:
 | `GET` | `/api/stats` | Get aggregate system statistics | N/A |
 | `GET` | `/api/health` | Health check endpoint | N/A |
 | `GET` | `/api/source-health` | Detailed health status per source | N/A |
-| `POST` | `/api/ingest` | Trigger pipeline ingestion | `source_type` (`jobicy`, `remotive`, `mock_429`, etc.) |
+| `POST` | `/api/ingest` | Trigger pipeline ingestion | `source_type` (`greenhouse`, `jobicy`, `remotive`, `mock_429`, etc.) |
 
 ---
 
@@ -250,7 +269,7 @@ This project strictly adheres to low-risk, permitted data ingestion guidelines:
    - **Start Command**: `gunicorn app.main:app -w 2 -k uvicorn.workers.UvicornWorker --bind 0.0.0.0:$PORT`
 5. Add Environment Variables under **Environment**:
    - `DATABASE_URL` = *(Your Neon PostgreSQL connection string)*
-   - `SOURCE_API_URL` = `https://jobicy.com/api/v2/remote-jobs`
+   - `GREENHOUSE_BOARD_TOKEN` = `dropbox` (or set `GREENHOUSE_API_URL`)
    - `APP_ENV` = `production`
 6. Click **Deploy Web Service**.
 7. Once deployed, open the live Render URL. Tables will be initialized automatically on startup!

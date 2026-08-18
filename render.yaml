@@ -11,8 +11,8 @@ services:
         value: 3.11.9
       - key: APP_ENV
         value: production
-      - key: SOURCE_API_URL
-        value: https://jobicy.com/api/v2/remote-jobs
+      - key: GREENHOUSE_BOARD_TOKEN
+        value: dropbox
       - key: DATABASE_URL
         fromDatabase:
           name: jobflux-db

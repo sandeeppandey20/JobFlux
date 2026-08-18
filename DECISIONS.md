@@ -1,36 +1,27 @@
-# JobFlux — Architectural Decisions & Technical Trade-offs
+# JobFlux — Architectural Decisions (Concise)
 
-## 1. Source Selection & Terms Boundary
-- **Selected Primary Source**: Jobicy API v2 (`https://jobicy.com/api/v2/remote-jobs`).
-- **Why**: Low-risk, public JSON feed requiring no authentication, API key, CAPTCHA, or account creation. It supplies clean numeric IDs, structured salary metrics, ISO-8601 timestamps, and generous max count (100 listings/request).
-- **Access Boundary & Compliance**: Does NOT bypass authentication, Cloudflare/bot protections, or terms of service. Abides by Jobicy's fair-use mandate by providing direct canonical links to job origins and caching data locally to minimize upstream requests.
+Primary decision: use Greenhouse public Job Board API (Dropbox board) as the live demo source.
 
-## 2. Ingestion Strategy: Public Structured Feed vs. Web Scraping / Headless Browser
-- **Why Feed-Based Ingestion over Dynamic HTML Scraping?**
-  - Obvious alternative: Playwright/Selenium HTML scraping of dynamic career sites (LinkedIn/Indeed).
-  - Decision: Feed-based API ingestion provides **10x higher reliability**, zero fragility to DOM layout changes, lower latency, and zero risk of IP bans or CAPTCHA triggers.
-  - Architecture decoupling: The internal pipeline operates strictly on `NormalizedJob` domain models, hiding network and parsing details behind the `JobSource` abstraction interface.
+Selected Source
+- Greenhouse public boards — demo board: `dropbox` (`https://boards-api.greenhouse.io/v1/boards/dropbox/jobs?content=true`).
+- Rationale: public, unauthenticated JSON job feed with canonical job URLs and stable structured fields (id, title, company_name, content, location, first_published). Low legal/technical risk compared to scraping login-protected sites.
 
-## 3. Resilience & Rate-Limit Strategy
-- **Retry Logic**: Exponential backoff with jitter on transient failures (`500, 502, 503, 504`, timeouts).
-- **Rate Limiting (HTTP 429)**: Respects server-provided `Retry-After` headers. If exhausted, gracefully transitions source health to `DEGRADED` or `FAILED` without crashing or swallowing errors.
-- **Empty & Malformed Payload Handling**: Detects empty or malformed responses explicitly to prevent silent ingestion failure (reporting 0 jobs when API failed).
+Why not scrape LinkedIn/Indeed/Wellfound/Naukri
+- Those platforms often require authentication, present bot/CAPTCHA defenses, and have strict ToS; scraping them risks service blocks and policy violations. Feed-based ingestion avoids those risks and yields far more stable parsing.
 
-## 4. Fallback Architecture
-- **Adapter Hierarchy**: `JobSource` (ABC) -> `JobicySource` (Primary) | `RemotiveSource` (Fallback) | `MockSource` (Testing Sandbox).
-- If `JobicySource` triggers consecutive failures, system health transitions to `DEGRADED`. Operators or automated scripts can hot-swap the active adapter to `RemotiveSource` with zero code changes to database or API layers.
+Ingestion & Resilience Summary
+- Architecture: `JobSource` abstraction → source adapter (Greenhouse) → parser → pipeline → DB (dedupe by `source+external_id`) → source health tracking.
+- Retry/backoff: exponential backoff with jitter, respects `Retry-After` on 429, and distinguishes 5xx/timeouts as transient.
+- Malformed/empty responses: explicitly detected and logged; malformed records are skipped and do not cause batch failure.
+- Deduplication: unique constraint on `(source, external_id)` with fallback to canonical URL hashing when `external_id` absent.
+- Source health: `HEALTHY`/`DEGRADED`/`FAILED` states recorded in `source_health` table; ingestion_runs table records run summary.
+- MockSource: retained for resilience testing (simulate 429, 500, timeout, malformed, empty payloads).
 
-## 5. Time-Limit Trade-off & 1-Week Vision
-- **Current Trade-off**: Used polling/manual trigger for ingestion runs instead of an asynchronous distributed task queue (e.g. Celery + Redis / APScheduler).
-- **What would be done with a full week**:
-  1. Add Redis-backed Celery worker queues for scheduled background ingestion jobs.
-  2. Implement automatic adapter failover (automatically switching to `RemotiveSource` when `Jobicy` health drops to `FAILED`).
-  3. Add Prometheus metrics scraping endpoints (`/metrics`) and Slack/Webhook alert notifications for source degradation.
+Operational Notes & Trade-offs
+- Time-limit: opted for manual/polled ingestion runner over a background queue due to assessment scope. With a week: schedule workers (Celery/Redis), automatic failover, and Prometheus metrics + alerting.
+- Fallbacks: Remotive adapter remains available as a fallback, but Greenhouse (Dropbox) is the chosen primary demo source.
 
-## 6. AI Tool Usage & Verification Statement
-- **AI Tool Usage**: Used AI assist for boilerplate code generation, CSS layout polish, and initial test fixture structuring.
-- **Personally Verified & Changed**:
-  1. Verified all live endpoints (Jobicy, Remotive, Himalayas) directly using HTTP requests.
-  2. Architected and enforced the repository pattern, database models, and deduplication logic.
-  3. Diagnosed and fixed SQLite `StaticPool` in-memory thread isolation issues for pytest execution.
-  4. Hand-crafted and verified all 22 pytest unit and integration tests to ensure 100% test suite pass rate.
+AI & Verification
+- AI tools were used for scaffolding and edits; every network-dependent claim (Greenhouse Dropbox board availability, 37 jobs fetched/inserted) was verified by direct HTTP requests and a live ingestion run against the `dropbox` board.
+
+This file is intentionally concise and focused on operationally-relevant decisions for the assessment demo.

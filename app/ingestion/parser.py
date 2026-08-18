@@ -182,3 +182,79 @@ def parse_remotive_payload(payload: Any, source_name: str = "remotive") -> List[
         parsed_jobs.append(normalized)
 
     return parsed_jobs
+
+
+def parse_greenhouse_payload(payload: Any, source_name: str = "greenhouse") -> List[NormalizedJob]:
+    """
+    Parses Greenhouse public Job Board API payload.
+    Expected top-level schema: { "jobs": [...], "meta": {"total": N} }
+    Greenhouse job fields mapped:
+      - `id` or `internal_job_id` -> external_id
+      - `title` or `title` -> title
+      - `company_name` -> company
+      - `content` -> description (HTML)
+      - `absolute_url` -> job_url
+      - `first_published` or `updated_at` -> published_at
+      - `location.name` -> location
+    """
+    if not isinstance(payload, dict):
+        raise ParsingError(f"[{source_name}] Invalid payload type: expected JSON dict")
+
+    raw_jobs = payload.get("jobs")
+    if raw_jobs is None:
+        raise ParsingError(f"[{source_name}] Malformed response: missing 'jobs' field")
+
+    if not isinstance(raw_jobs, list):
+        raise ParsingError(f"[{source_name}] Malformed response: 'jobs' field is not a list")
+
+    parsed_jobs: List[NormalizedJob] = []
+
+    for index, raw in enumerate(raw_jobs):
+        if not isinstance(raw, dict):
+            continue
+
+        raw_id = raw.get("id") or raw.get("internal_job_id") or raw.get("requisition_id")
+        title = raw.get("title")
+        company = raw.get("company_name") or raw.get("company") or ""
+        job_url = raw.get("absolute_url") or raw.get("apply_url")
+
+        # Validate required fields
+        if not raw_id or not title or not company or not job_url:
+            # try more tolerant fallbacks: company_name sometimes missing, set to source_hostname
+            if not company:
+                company = raw.get("company_name") or "greenhouse"
+            if not raw_id or not title or not job_url:
+                logger.warning(f"[{source_name}] Skipping malformed job record #{index}: missing required fields")
+                continue
+
+        location_raw = None
+        loc = raw.get("location")
+        if isinstance(loc, dict):
+            location_raw = loc.get("name")
+        elif isinstance(loc, str):
+            location_raw = loc
+
+        description_raw = raw.get("content") or raw.get("description") or ""
+        pub_date_raw = raw.get("first_published") or raw.get("updated_at") or raw.get("first_published_at")
+
+        normalized = NormalizedJob(
+            external_id=str(raw_id),
+            source=source_name,
+            title=normalize_whitespace(title),
+            company=normalize_whitespace(company),
+            location=normalize_location(location_raw),
+            description=normalize_whitespace(strip_html_tags(description_raw)),
+            job_url=str(job_url).strip(),
+            published_at=normalize_date(pub_date_raw),
+            scraped_at=datetime.now(timezone.utc).replace(tzinfo=None),
+            salary_min=None,
+            salary_max=None,
+            salary_currency=None,
+            salary_period=None,
+            job_type=None,
+            industry=None
+        )
+        parsed_jobs.append(normalized)
+
+    logger.info(f"[{source_name}] Successfully parsed {len(parsed_jobs)} valid jobs out of {len(raw_jobs)} raw records")
+    return parsed_jobs

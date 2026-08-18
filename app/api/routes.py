@@ -9,7 +9,7 @@ import os
 from app.database.connection import get_db
 from app.database import repository
 from app.models.job import JobResponse, IngestionResult, SourceHealthResponse, SystemStats
-from app.ingestion.source import JobicySource, RemotiveSource, MockSource
+from app.ingestion.source import JobicySource, RemotiveSource, MockSource, GreenhouseSource
 from app.ingestion.pipeline import IngestionPipeline
 
 logger = logging.getLogger("jobflux.routes")
@@ -26,7 +26,7 @@ def get_dashboard(request: Request):
 def get_jobs(
     search: Optional[str] = Query(None, description="Search keyword in title, company, or description"),
     location: Optional[str] = Query(None, description="Filter by location e.g. USA, Canada, Remote"),
-    source: Optional[str] = Query(None, description="Filter by source e.g. jobicy, remotive"),
+    source: Optional[str] = Query(None, description="Filter by source e.g. greenhouse"),
     page: int = Query(1, ge=1, description="Page number"),
     limit: int = Query(20, ge=1, le=100, description="Items per page"),
     db: Session = Depends(get_db)
@@ -77,7 +77,7 @@ def get_source_health(db: Session = Depends(get_db)):
 
 @router.post("/api/ingest", response_model=IngestionResult)
 def trigger_ingestion(
-    source_type: str = Query("jobicy", description="Source to ingest: jobicy, remotive, mock_success, mock_429, mock_500, mock_timeout, mock_empty, mock_malformed"),
+    source_type: str = Query("greenhouse", description="Source to ingest: greenhouse, jobicy, remotive, mock_success, mock_429, mock_500, mock_timeout, mock_empty, mock_malformed"),
     db: Session = Depends(get_db)
 ):
     """Triggers an ingestion pipeline run manually."""
@@ -85,6 +85,8 @@ def trigger_ingestion(
     
     if source_type_clean == "jobicy":
         adapter = JobicySource()
+    elif source_type_clean == "greenhouse":
+        adapter = GreenhouseSource()
     elif source_type_clean == "remotive":
         adapter = RemotiveSource()
     elif source_type_clean.startswith("mock_"):
@@ -93,7 +95,7 @@ def trigger_ingestion(
     else:
         raise HTTPException(
             status_code=400,
-            detail=f"Unknown source_type '{source_type}'. Supported values: jobicy, remotive, mock_success, mock_429, mock_500, mock_timeout, mock_empty, mock_malformed"
+            detail=f"Unknown source_type '{source_type}'. Supported values: greenhouse, jobicy, remotive, mock_success, mock_429, mock_500, mock_timeout, mock_empty, mock_malformed"
         )
 
     pipeline = IngestionPipeline(db=db, source_adapter=adapter)

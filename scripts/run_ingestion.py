@@ -14,15 +14,16 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")
 
 from app.database.connection import SessionLocal, init_db
 from app.ingestion.source import JobicySource, RemotiveSource, MockSource
+from app.ingestion.source import GreenhouseSource
 from app.ingestion.pipeline import IngestionPipeline
 
 def main():
     parser = argparse.ArgumentParser(description="JobFlux Resilient Ingestion Runner")
     parser.add_argument(
-        "--source",
-        choices=["jobicy", "remotive", "mock_success", "mock_429", "mock_500", "mock_timeout", "mock_empty"],
-        default="jobicy",
-        help="Target job source adapter (default: jobicy)"
+           "--source",
+           choices=["greenhouse", "jobicy", "remotive", "mock_success", "mock_429", "mock_500", "mock_timeout", "mock_empty"],
+           default="greenhouse",
+        help="Target job source adapter (default: greenhouse)"
     )
     args = parser.parse_args()
 
@@ -35,6 +36,8 @@ def main():
             adapter = JobicySource()
         elif args.source == "remotive":
             adapter = RemotiveSource()
+        elif args.source == "greenhouse":
+            adapter = GreenhouseSource()
         else:
             mode = args.source.replace("mock_", "").upper()
             adapter = MockSource(mode=mode)

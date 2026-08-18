@@ -7,7 +7,7 @@ class NormalizedJob(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     external_id: str = Field(..., description="Unique ID from the source system")
-    source: str = Field(..., description="Source identifier e.g. jobicy, remotive, mock")
+    source: str = Field(..., description="Source identifier e.g. greenhouse, mock")
     title: str = Field(..., description="Job title")
     company: str = Field(..., description="Company or organization name")
     location: str = Field("Remote", description="Job location or remote status")
