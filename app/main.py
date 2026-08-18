@@ -14,18 +14,18 @@ logging.basicConfig(
     datefmt="%Y-%m-%d %H:%M:%S"
 )
 
-logger = logging.getLogger("jobpulse.main")
+logger = logging.getLogger("jobflux.main")
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     logger.info("Initializing database schema...")
     init_db()
-    logger.info("JobPulse Application engine started successfully.")
+    logger.info("JobFlux Application engine started successfully.")
     yield
-    logger.info("JobPulse Application shutting down.")
+    logger.info("JobFlux Application shutting down.")
 
 app = FastAPI(
-    title="JobPulse — Resilient Job Ingestion Platform",
+    title="JobFlux — Resilient Job Ingestion Platform",
     description="Production-style resilient scraper and ingestion engine for real-time job listings.",
     version="1.0.0",
     lifespan=lifespan

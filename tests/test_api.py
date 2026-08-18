@@ -1,7 +1,7 @@
 def test_get_dashboard_html(client):
     response = client.get("/")
     assert response.status_code == 200
-    assert "JobPulse" in response.text
+    assert "JobFlux" in response.text
     assert "html" in response.headers["content-type"]
 
 def test_api_jobs_empty(client):

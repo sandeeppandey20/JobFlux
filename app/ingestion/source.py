@@ -8,9 +8,9 @@ from app.ingestion.parser import parse_jobicy_payload, parse_remotive_payload, P
 from app.ingestion.retry import execute_with_retry, RateLimitError, SourceUnavailableError
 from app.models.job import NormalizedJob
 
-logger = logging.getLogger("jobpulse.source")
+logger = logging.getLogger("jobflux.source")
 
-DEFAULT_USER_AGENT = "JobPulse/1.0 (Resilient Job Ingestion Platform; Assessment Demo)"
+DEFAULT_USER_AGENT = "JobFlux/1.0 (Resilient Job Ingestion Platform; Assessment Demo)"
 
 class JobicySource(JobSource):
     """Primary Source Adapter: Jobicy Remote Jobs API v2."""

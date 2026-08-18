@@ -10,7 +10,7 @@ from app.services.normalization import (
     strip_html_tags
 )
 
-logger = logging.getLogger("jobpulse.parser")
+logger = logging.getLogger("jobflux.parser")
 
 class ParsingError(Exception):
     """Raised when payload structure is invalid or unparseable."""

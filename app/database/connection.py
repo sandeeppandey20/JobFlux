@@ -6,7 +6,7 @@ from app.database.models import Base
 
 load_dotenv()
 
-DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./jobpulse.db")
+DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./jobflux.db")
 
 # Convert postgres:// to postgresql:// if needed for Render/Neon compatibility
 if DATABASE_URL.startswith("postgres://"):

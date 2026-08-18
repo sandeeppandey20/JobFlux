@@ -1,11 +1,11 @@
-# JobPulse — Resilient Job Ingestion System
+# JobFlux — Resilient Job Ingestion System
 
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-blue.svg)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115-green.svg)](https://fastapi.tiangolo.com/)
 [![Tests](https://img.shields.io/badge/Tests-22%20Passed-brightgreen.svg)]()
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-JobPulse is a production-style, highly resilient job ingestion engine and monitoring platform built in Python. Designed for technical assessment contexts, it demonstrates robust ingestion, parsing, normalization, validation, deduplication, retry/backoff handling, rate-limit tolerance, source health tracking, and fallback architecture—using low-risk public APIs without bypassing authentication or terms of service.
+JobFlux is a production-style, highly resilient job ingestion engine and monitoring platform built in Python. Designed for technical assessment contexts, it demonstrates robust ingestion, parsing, normalization, validation, deduplication, retry/backoff handling, rate-limit tolerance, source health tracking, and fallback architecture—using low-risk public APIs without bypassing authentication or terms of service.
 
 ---
 
@@ -58,7 +58,7 @@ JobPulse is a production-style, highly resilient job ingestion engine and monito
 
 ## ✨ Key Features
 
-1. **Compliant Data Ingestion**: Consumes public remote job APIs (Jobicy v2 primary, Remotive fallback) with clean User-Agent identification and rate awareness.
+1. **Compliant Data Ingestion**: Consumes public remote job APIs (Jobicy v2 primary, Remotive fallback) with clean User-Agent identification (`JobFlux/1.0`) and rate awareness.
 2. **Robust Parsing & Validation**: Converts raw JSON structures into validated Pydantic models. Rejects malformed records cleanly without breaking the batch.
 3. **Data Normalization**: Strips HTML tags, collapses redundant whitespace, normalizes dates into UTC datetimes, and standardizes location strings.
 4. **Deterministic Deduplication**: Prevents duplicate listings using a composite identity strategy (`source + external_id`), falling back to canonical URL hashing.
@@ -82,7 +82,7 @@ JobPulse is a production-style, highly resilient job ingestion engine and monito
 ## 📂 Project Structure
 
 ```
-JobPulse/
+JobFlux/
 ├── app/
 │   ├── __init__.py
 │   ├── main.py               # FastAPI application entry point & lifespan
@@ -143,7 +143,7 @@ JobPulse/
 ### 2. Virtual Environment Setup
 ```bash
 # Clone or navigate to project directory
-cd JobPulse
+cd JobFlux
 
 # Create virtual environment
 python -m venv venv
@@ -165,7 +165,7 @@ cp .env.example .env
 ```
 Default `.env` configuration:
 ```env
-DATABASE_URL=sqlite:///./jobpulse.db
+DATABASE_URL=sqlite:///./jobflux.db
 SOURCE_API_URL=https://jobicy.com/api/v2/remote-jobs
 APP_ENV=development
 LOG_LEVEL=INFO
@@ -204,7 +204,7 @@ pytest tests/ -v
 ```
 Expected output:
 ```text
-============================= 22 passed in 0.42s ==============================
+============================= 22 passed in 0.40s ==============================
 ```
 
 ---
@@ -237,13 +237,13 @@ This project strictly adheres to low-risk, permitted data ingestion guidelines:
 
 ### Step 1: Neon PostgreSQL Database Setup
 1. Sign up/log in at [Neon.tech](https://neon.tech).
-2. Create a new PostgreSQL project named `jobpulse-db`.
-3. Copy the database connection URI (e.g. `postgresql://user:password@ep-xyz.neon.tech/jobpulse?sslmode=require`).
+2. Create a new PostgreSQL project named `jobflux-db`.
+3. Copy the database connection URI (e.g. `postgresql://user:password@ep-xyz.neon.tech/jobflux?sslmode=require`).
 
 ### Step 2: Render Web Service Deployment
 1. Sign up/log in at [Render.com](https://render.com).
 2. Click **New +** -> **Web Service**.
-3. Connect your GitHub repository containing the `JobPulse` code.
+3. Connect your GitHub repository containing the `JobFlux` code.
 4. Set configuration parameters:
    - **Environment**: `Python 3`
    - **Build Command**: `pip install -r requirements.txt`

@@ -12,14 +12,14 @@ from app.models.job import JobResponse, IngestionResult, SourceHealthResponse, S
 from app.ingestion.source import JobicySource, RemotiveSource, MockSource
 from app.ingestion.pipeline import IngestionPipeline
 
-logger = logging.getLogger("jobpulse.routes")
+logger = logging.getLogger("jobflux.routes")
 
 router = APIRouter()
 templates = Jinja2Templates(directory=os.path.join(os.path.dirname(__file__), "..", "templates"))
 
 @router.get("/", response_class=HTMLResponse)
 def get_dashboard(request: Request):
-    """Renders the main JobPulse Web Dashboard."""
+    """Renders the main JobFlux Web Dashboard."""
     return templates.TemplateResponse(request, "index.html")
 
 @router.get("/api/jobs")

@@ -10,7 +10,7 @@ from app.database import repository
 from app.services.health import HealthService
 from app.models.job import IngestionResult, NormalizedJob
 
-logger = logging.getLogger("jobpulse.pipeline")
+logger = logging.getLogger("jobflux.pipeline")
 
 class IngestionPipeline:
     """

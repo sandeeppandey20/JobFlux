@@ -1,4 +1,4 @@
-# JobPulse — Architectural Decisions & Technical Trade-offs
+# JobFlux — Architectural Decisions & Technical Trade-offs
 
 ## 1. Source Selection & Terms Boundary
 - **Selected Primary Source**: Jobicy API v2 (`https://jobicy.com/api/v2/remote-jobs`).

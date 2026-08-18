@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-JobPulse Standalone Ingestion Runner Script.
+JobFlux Standalone Ingestion Runner Script.
 Can be scheduled via cron, worker, or run manually from command line.
 """
 
@@ -17,7 +17,7 @@ from app.ingestion.source import JobicySource, RemotiveSource, MockSource
 from app.ingestion.pipeline import IngestionPipeline
 
 def main():
-    parser = argparse.ArgumentParser(description="JobPulse Resilient Ingestion Runner")
+    parser = argparse.ArgumentParser(description="JobFlux Resilient Ingestion Runner")
     parser.add_argument(
         "--source",
         choices=["jobicy", "remotive", "mock_success", "mock_429", "mock_500", "mock_timeout", "mock_empty"],
@@ -26,7 +26,7 @@ def main():
     )
     args = parser.parse_args()
 
-    print(f"[*] Initializing JobPulse Ingestion Runner for source: {args.source}...")
+    print(f"[*] Initializing JobFlux Ingestion Runner for source: {args.source}...")
     init_db()
 
     db = SessionLocal()

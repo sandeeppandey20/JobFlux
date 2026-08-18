@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 from app.database import repository
 from app.models.job import SourceHealthResponse, SystemStats
 
-logger = logging.getLogger("jobpulse.health")
+logger = logging.getLogger("jobflux.health")
 
 class HealthService:
     """Service layer managing source health states and metric reporting."""

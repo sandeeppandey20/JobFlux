@@ -3,7 +3,7 @@ import logging
 from typing import Callable, Any, TypeVar, Optional
 import httpx
 
-logger = logging.getLogger("jobpulse.retry")
+logger = logging.getLogger("jobflux.retry")
 
 T = TypeVar("T")
 
